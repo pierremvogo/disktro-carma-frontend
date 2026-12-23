@@ -1,17 +1,28 @@
-import React, { useEffect, useState } from "react";
+"use client";
+
+import React, { useEffect, useRef, useState, useId } from "react";
+
+import {
+  X,
+  Check,
+  CreditCard,
+  ShieldCheck,
+  Loader2,
+  Music2,
+  Sparkles,
+  Crown,
+  AlertCircle,
+} from "lucide-react";
 
 type ConfirmResult =
-  | { ok: true; message?: string }
-  | { ok: false; message: string };
+  { ok: true; message?: string } | { ok: false; message: string };
 
 type SubscriptionModalProps = {
   text: any;
-
   showSubscriptionModal: boolean;
   selectedArtistForSubscription: any | null;
 
   handleConfirmSubscriptionStripe: () => Promise<void | ConfirmResult> | void;
-  handleConfirmSubscriptionLygos: () => Promise<void | ConfirmResult> | void;
 
   onClose: () => void;
   artistPlans: any[];
@@ -26,7 +37,6 @@ export function SubscriptionModal({
   showSubscriptionModal,
   selectedArtistForSubscription,
   handleConfirmSubscriptionStripe,
-  handleConfirmSubscriptionLygos,
   onClose,
   artistPlans,
   plansLoading,
@@ -35,16 +45,17 @@ export function SubscriptionModal({
   setSelectedPlanId,
 }: SubscriptionModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
-
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"stripe" | "lygos">(
-    "stripe"
-  );
-  const [loading, setLoading] = useState(false);
+
+  const submittingRef = useRef(false);
+  const titleId = useId();
+
+  const t = text.subscription;
 
   useEffect(() => {
     if (!showSubscriptionModal) {
+      submittingRef.current = false;
       setIsSubmitting(false);
       setSuccessMessage("");
       setErrorMessage("");
@@ -52,229 +63,391 @@ export function SubscriptionModal({
   }, [showSubscriptionModal]);
 
   useEffect(() => {
-    if (artistPlans.length === 0) setLoading(true);
-    else setLoading(false);
-  }, [artistPlans.length]);
+    if (!showSubscriptionModal) return;
 
-  const canSubmit =
-    !!selectedPlanId && !plansLoading && !plansError && !isSubmitting;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !submittingRef.current) {
+        onClose();
+      }
+    };
 
-  const PLAN_ACCESS: Record<
-    string,
-    {
-      label: string;
-      features: string[];
-    }
-  > = {
-    Monthly: {
-      label: text.subscription.plans.monthly.label,
-      features: text.subscription.plans.monthly.features,
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [showSubscriptionModal, onClose]);
+
+  const PLAN_ACCESS = {
+    monthly: {
+      label: t.plans.monthly.label,
+      features: t.plans.monthly.features,
+      icon: Music2,
     },
-    Quarterly: {
-      label: text.subscription.plans.quarterly.label,
-      features: text.subscription.plans.quarterly.features,
+
+    quarterly: {
+      label: t.plans.quarterly.label,
+      features: t.plans.quarterly.features,
+      icon: Sparkles,
     },
-    Annual: {
-      label: text.subscription.plans.annual.label,
-      features: text.subscription.plans.annual.features,
+
+    annual: {
+      label: t.plans.annual.label,
+      features: t.plans.annual.features,
+      icon: Crown,
     },
   };
 
-  const onConfirmClick = async () => {
-    if (!canSubmit) return;
+  const availablePlans = artistPlans.filter((plan) => plan.active !== false);
 
+  const selectedPlan = availablePlans.find(
+    (plan) => String(plan.id) === selectedPlanId,
+  );
+
+  const canSubmit =
+    !!selectedPlan && !plansLoading && !plansError && !isSubmitting;
+
+  const formatPrice = (plan: any) => {
+    try {
+      return new Intl.NumberFormat(undefined, {
+        style: "currency",
+        currency: plan.currency || "EUR",
+      }).format(Number(plan.price));
+    } catch {
+      return `${plan.price} ${plan.currency || "EUR"}`;
+    }
+  };
+
+  const onConfirmClick = async () => {
+    if (!canSubmit || submittingRef.current) return;
+
+    submittingRef.current = true;
     setIsSubmitting(true);
     setSuccessMessage("");
     setErrorMessage("");
 
     try {
-      const handler =
-        paymentMethod === "stripe"
-          ? handleConfirmSubscriptionStripe
-          : handleConfirmSubscriptionLygos;
+      // Stripe uniquement
+      const result = await handleConfirmSubscriptionStripe();
 
-      setSuccessMessage(text.subscription.message.redirecting);
-
-      const res = await Promise.resolve(handler());
-
-      if (res && typeof res === "object" && "ok" in res) {
-        if (res.ok) {
-          if (res.message) setSuccessMessage(res.message);
-          setIsSubmitting(false);
-        } else {
-          setErrorMessage(res.message);
-          setSuccessMessage("");
-          setIsSubmitting(false);
-        }
+      if (result && !result.ok) {
+        setErrorMessage(result.message);
+        submittingRef.current = false;
+        setIsSubmitting(false);
         return;
       }
-    } catch (e: any) {
-      console.error("Subscription payment error:", e);
-      setSuccessMessage("");
-      setErrorMessage(text.subscription.message.paymentFailed);
+
+      if (result?.ok && result.message) {
+        setSuccessMessage(result.message);
+      }
+
+      // Le handler Stripe effectue la redirection.
+      // Le bouton reste bloqué pour éviter les doubles clics.
+    } catch (error) {
+      console.error("Stripe checkout error:", error);
+
+      setErrorMessage(t.message.paymentFailed);
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   };
 
-  if (!showSubscriptionModal || !selectedArtistForSubscription) return null;
+  if (!showSubscriptionModal || !selectedArtistForSubscription) {
+    return null;
+  }
+
+  const artistName =
+    selectedArtistForSubscription.artistName ||
+    selectedArtistForSubscription.name;
 
   return (
     <div
       className="
         fixed inset-0 z-[90]
-        bg-black/50 backdrop-blur-sm
-        flex items-end sm:items-center justify-center
-        p-0 sm:p-6
-        [padding-top:env(safe-area-inset-top)]
-        [padding-bottom:env(safe-area-inset-bottom)]
+        flex items-end justify-center
+        bg-black/75 backdrop-blur-md
+        sm:items-center sm:p-6
       "
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
         className="
-          bg-black/80 backdrop-blur-xl
+          flex w-full max-w-4xl flex-col
+          max-h-[92dvh]
+          overflow-hidden
           rounded-t-3xl sm:rounded-3xl
-          border border-white/20
+          border border-white/10
+          bg-[#101015]
           shadow-2xl
-          w-full
-          max-w-none sm:max-w-xl md:max-w-2xl
-          mx-0 sm:mx-4
-          max-h-[85svh] sm:max-h-[90vh]
-          overflow-y-auto overscroll-contain
-          p-5 sm:p-8
         "
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 mb-5 sm:mb-6">
-          <div className="min-w-0">
-            <h3 className="text-xl sm:text-2xl text-white drop-shadow mb-1">
-              {text.subscription.title || ""}
+
+        <header className="flex items-start justify-between gap-4 border-b border-white/10 p-5 sm:p-7">
+          <div>
+            <h3 id={titleId} className="text-2xl font-bold text-white">
+              {t.title}
             </h3>
-            <p className="text-white/60 text-xs sm:text-sm leading-relaxed">
-              {text.subscription.subtitle.replace(
-                "{{artistName}}",
-                selectedArtistForSubscription.name
-              )}
+
+            <p className="mt-2 text-sm text-white/50">
+              {t.subtitle.replace("{{artistName}}", artistName)}
             </p>
           </div>
 
           <button
-            onClick={() => {
-              if (isSubmitting) return;
-              onClose();
-            }}
-            className={`cursor-pointer text-white/60 hover:text-white transition-colors flex-shrink-0 ${
-              isSubmitting ? "opacity-50 cursor-not-allowed" : ""
-            }`}
-            aria-label="Close"
-          >
-            ✕
-          </button>
-        </div>
-
-        {/* Payment Method */}
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-4">
-          <button
             type="button"
-            className={`cursor-pointer py-2 sm:py-2.5 rounded-xl border transition ${
-              paymentMethod === "stripe"
-                ? "bg-white/25 border-white ring-1 text-white"
-                : "bg-white/10 border-white/30 text-white/70"
-            }`}
-            onClick={() => setPaymentMethod("stripe")}
-          >
-            {text.subscription.payment.stripe}
-          </button>
-          <button
-            type="button"
-            className={`cursor-pointer py-2 sm:py-2.5 rounded-xl border transition ${
-              paymentMethod === "lygos"
-                ? "bg-white/25 border-white ring-1 text-white"
-                : "bg-white/10 border-white/30 text-white/70"
-            }`}
-            onClick={() => setPaymentMethod("lygos")}
-          >
-            {text.subscription.payment.lygos}
-          </button>
-        </div>
-
-        {loading && (
-          <div className="text-white text-base text-center py-3">
-            <p>Loading...</p>
-          </div>
-        )}
-
-        {/* Plan selector */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-5 sm:mb-6">
-          {artistPlans.map((p: any) => {
-            const isSelected = selectedPlanId === String(p.id);
-            const access = PLAN_ACCESS[p.name];
-
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setSelectedPlanId(String(p.id))}
-                className={`cursor-pointer p-4 rounded-xl border text-left transition ${
-                  isSelected
-                    ? "border-white ring-2 ring-white bg-white/15"
-                    : "border-white/15 bg-white/10"
-                }`}
-              >
-                <h4 className="text-white font-semibold text-base sm:text-lg">
-                  {p.name}
-                </h4>
-                <p className="text-white/70 text-xs sm:text-sm mb-3 leading-relaxed">
-                  {p.description}
-                </p>
-
-                {/* Price */}
-                <p className="text-white/90 font-semibold mb-3 text-sm sm:text-base">
-                  {p.price} {p.currency} / {access?.label}
-                </p>
-
-                {/* Access list */}
-                <ul className="space-y-1 text-xs sm:text-sm text-white/80">
-                  {access?.features.map((feature, index) => (
-                    <li key={index} className="flex items-center gap-2">
-                      <span className="text-green-400">✔</span>
-                      <span className="leading-relaxed">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </button>
-            );
-          })}
-        </div>
-
-        {successMessage && (
-          <p className="text-green-400 mb-2 text-sm">{successMessage}</p>
-        )}
-        {errorMessage && (
-          <p className="text-red-400 mb-2 text-sm">{errorMessage}</p>
-        )}
-
-        {/* Actions */}
-        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-          <button
-            type="button"
-            onClick={onClose}
             disabled={isSubmitting}
-            className="cursor-pointer flex-1 px-5 py-3 bg-white/10 rounded-xl text-white hover:bg-white/20 border border-white/15 disabled:opacity-50 disabled:cursor-not-allowed"
+            onClick={onClose}
+            aria-label="Close"
+            className="
+              rounded-xl bg-white/5 p-2
+              text-white/60
+              transition hover:bg-white/10
+              hover:text-white
+              disabled:opacity-40
+            "
           >
-            {text.cancel}
+            <X className="h-5 w-5" />
           </button>
+        </header>
 
-          <button
-            type="button"
-            onClick={onConfirmClick}
-            disabled={!canSubmit}
-            className="cursor-pointer flex-1 px-5 py-3 bg-white/25 rounded-xl text-white hover:bg-white/35 border border-white/25 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isSubmitting
-              ? text.subscription.button.redirecting
-              : text.subscription.button.continue}
-          </button>
+        {/* Scrollable content */}
+
+        <div className="overflow-y-auto overscroll-contain p-5 sm:p-7">
+          {/* Stripe payment */}
+
+          <div className="mb-6 flex items-center gap-4 rounded-2xl border border-purple-500/20 bg-purple-500/10 p-4">
+            <div className="rounded-xl bg-purple-500/15 p-3">
+              <CreditCard className="h-6 w-6 text-purple-400" />
+            </div>
+
+            <div className="flex-1">
+              <p className="font-semibold text-white">{t.payment.stripe}</p>
+
+              <p className="mt-1 text-xs text-white/50">
+                {t.payment.secure || "Secure payment via Stripe"}
+              </p>
+            </div>
+
+            <ShieldCheck className="h-6 w-6 text-emerald-400" />
+          </div>
+
+          {/* Loading */}
+
+          {plansLoading && (
+            <div className="flex items-center justify-center gap-3 py-14 text-white/60">
+              <Loader2 className="h-6 w-6 animate-spin text-purple-400" />
+
+              {t.loading || "Loading plans..."}
+            </div>
+          )}
+
+          {/* Plans error */}
+
+          {plansError && (
+            <div
+              role="alert"
+              className="mb-4 flex items-center gap-3 rounded-xl bg-red-500/10 p-4 text-sm text-red-400"
+            >
+              <AlertCircle className="h-5 w-5 shrink-0" />
+              {plansError}
+            </div>
+          )}
+
+          {/* No plans */}
+
+          {!plansLoading && !plansError && availablePlans.length === 0 && (
+            <div className="rounded-2xl border border-white/10 py-12 text-center text-white/50">
+              {t.noPlans || "No subscription plans available."}
+            </div>
+          )}
+
+          {/* Dynamic artist plans */}
+
+          {!plansLoading && !plansError && (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              {availablePlans.map((plan) => {
+                const isSelected = selectedPlanId === String(plan.id);
+
+                const cycle = String(
+                  plan.billingCycle || plan.name,
+                ).toLowerCase() as keyof typeof PLAN_ACCESS;
+
+                const access = PLAN_ACCESS[cycle];
+
+                const Icon = access?.icon || Music2;
+
+                return (
+                  <button
+                    key={plan.id}
+                    type="button"
+                    disabled={isSubmitting}
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      setSelectedPlanId(String(plan.id));
+                      setErrorMessage("");
+                    }}
+                    className={`
+                      relative flex flex-col rounded-2xl
+                      border p-5 text-left transition-all
+                      disabled:cursor-not-allowed
+                      ${
+                        isSelected
+                          ? "border-purple-500 bg-purple-500/10 ring-1 ring-purple-500"
+                          : "border-white/10 bg-white/[0.03] hover:border-purple-500/40"
+                      }
+                    `}
+                  >
+                    <div className="mb-5 flex items-center justify-between">
+                      <div className="rounded-xl bg-purple-500/10 p-3">
+                        <Icon className="h-6 w-6 text-purple-400" />
+                      </div>
+
+                      <div
+                        className={`
+                          flex h-5 w-5 items-center justify-center
+                          rounded-full border
+                          ${
+                            isSelected
+                              ? "border-purple-500 bg-purple-500"
+                              : "border-white/25"
+                          }
+                        `}
+                      >
+                        {isSelected && <Check className="h-3 w-3 text-white" />}
+                      </div>
+                    </div>
+
+                    <h4 className="text-lg font-bold text-white">
+                      {plan.name}
+                    </h4>
+
+                    <div className="my-5">
+                      <span className="text-3xl font-bold text-white">
+                        {formatPrice(plan)}
+                      </span>
+
+                      {access && (
+                        <p className="mt-1 text-xs text-white/50">
+                          / {access.label}
+                        </p>
+                      )}
+                    </div>
+
+                    {plan.description && (
+                      <p className="mb-4 text-sm text-white/50">
+                        {plan.description}
+                      </p>
+                    )}
+
+                    <ul className="space-y-3 border-t border-white/10 pt-5">
+                      {access?.features.map(
+                        (feature: string, index: number) => (
+                          <li
+                            key={index}
+                            className="flex items-start gap-2 text-xs leading-relaxed text-white/70"
+                          >
+                            <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+
+                            {feature}
+                          </li>
+                        ),
+                      )}
+                    </ul>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Result messages */}
+
+          {successMessage && (
+            <div
+              role="status"
+              className="mt-5 rounded-xl bg-emerald-500/10 p-4 text-sm text-emerald-400"
+            >
+              {successMessage}
+            </div>
+          )}
+
+          {errorMessage && (
+            <div
+              role="alert"
+              className="mt-5 rounded-xl bg-red-500/10 p-4 text-sm text-red-400"
+            >
+              {errorMessage}
+            </div>
+          )}
         </div>
+
+        {/* Sticky footer */}
+
+        <footer className="border-t border-white/10 bg-[#101015] p-5 sm:p-7">
+          {selectedPlan && (
+            <div className="mb-5 flex items-center justify-between">
+              <span className="text-sm text-white/50">
+                {t.total || "Subscription total"}
+              </span>
+
+              <span className="text-2xl font-bold text-white">
+                {formatPrice(selectedPlan)}
+              </span>
+            </div>
+          )}
+
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isSubmitting}
+              className="
+                flex-1 rounded-xl border border-white/10
+                bg-white/5 px-5 py-3.5
+                font-medium text-white
+                transition hover:bg-white/10
+                disabled:opacity-40
+              "
+            >
+              {text.cancel}
+            </button>
+
+            <button
+              type="button"
+              onClick={onConfirmClick}
+              disabled={!canSubmit}
+              className="
+                flex flex-[2] items-center justify-center
+                gap-3 rounded-xl
+                bg-gradient-to-r from-purple-600 to-violet-600
+                px-5 py-3.5 font-semibold text-white
+                transition hover:opacity-90
+                disabled:cursor-not-allowed
+                disabled:opacity-40
+              "
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                  {t.button.redirecting}
+                </>
+              ) : (
+                <>
+                  <CreditCard className="h-5 w-5" />
+                  {t.button.continue}
+                </>
+              )}
+            </button>
+          </div>
+
+          <div className="mt-4 flex items-center justify-center gap-2 text-xs text-white/40">
+            <ShieldCheck className="h-4 w-4" />
+
+            {t.payment.poweredBy || "Secure checkout powered by Stripe"}
+          </div>
+        </footer>
       </div>
     </div>
   );
