@@ -314,7 +314,7 @@ export function ArtistProfileSidebar({
   const [paypalEmail, setPaypalEmail] = useState("");
   const [subscribedArtists, setSubscribedArtists] = useState<string[]>([]);
   const [subscribingArtistId, setSubscribingArtistId] = useState<string | null>(
-    null
+    null,
   );
 
   const startSubscription = async (artist: any) => {
@@ -336,7 +336,7 @@ export function ArtistProfileSidebar({
 
       const res: any = await PlanModuleObject.service.getPlansByArtist(
         String(artist.id),
-        token
+        token,
       );
 
       const plans = res.data ?? [];
@@ -347,7 +347,7 @@ export function ArtistProfileSidebar({
         .filter((p: any) => p.active)
         .sort(
           (a: any, b: any) =>
-            (order[a.billingCycle] ?? 99) - (order[b.billingCycle] ?? 99)
+            (order[a.billingCycle] ?? 99) - (order[b.billingCycle] ?? 99),
         );
 
       setArtistPlans(normalized);
@@ -363,52 +363,6 @@ export function ArtistProfileSidebar({
       setPlansError(text.errors.generic);
     } finally {
       setPlansLoading(false);
-    }
-  };
-
-  const handleConfirmSubscriptionLygos = async () => {
-    if (!selectedArtistForSubscription) throw new Error("No artist selected");
-
-    const token = localStorage.getItem(ModuleObject.localState.ACCESS_TOKEN);
-    if (!token) throw new Error("Not authenticated");
-
-    if (!selectedPlanId) throw new Error("Please select a plan.");
-
-    // ✅ Récupérer les infos fan
-    const userData = localStorage.getItem(ModuleObject.localState.USER_DATA);
-    if (!userData) throw new Error("User data missing");
-    const user = JSON.parse(userData);
-    const email = user.email;
-    const phone = "+237698114902";
-    if (!email || !phone) throw new Error("User email or phone missing");
-
-    // ✅ Récupérer le plan pour connaître le montant
-    const selectedPlan = artistPlans.find((p) => p.id === selectedPlanId);
-    if (!selectedPlan) throw new Error("Plan not found");
-    const amount = Number(selectedPlan.price);
-
-    try {
-      setCheckoutLoading(true);
-
-      const res = await LygosModuleObject.service.initializeSubscription(
-        {
-          artistId: String(selectedArtistForSubscription.id),
-          planId: String(selectedPlanId),
-          email,
-          phone,
-          amount,
-        },
-        token
-      );
-
-      const paymentUrl = res?.data?.redirectUrl ?? res?.data?.link ?? res?.url;
-      if (!paymentUrl) throw new Error("Lygos payment url not returned");
-
-      window.location.href = paymentUrl;
-    } catch (e: any) {
-      throw new Error(text.errors.generic);
-    } finally {
-      setCheckoutLoading(false);
     }
   };
 
@@ -429,7 +383,7 @@ export function ArtistProfileSidebar({
             artistId: String(selectedArtistForSubscription.id),
             planId: String(selectedPlanId),
           },
-          token
+          token,
         );
 
       const url = res?.data?.url ?? res?.url;
@@ -456,17 +410,17 @@ export function ArtistProfileSidebar({
       if (isSubscribed) {
         await SubscriptionModuleObject.service.unsubscribe(
           String(artistId),
-          token
+          token,
         );
         setSubscribedArtists((prev) =>
-          prev.filter((id) => id !== String(artistId))
+          prev.filter((id) => id !== String(artistId)),
         );
       } else {
         // option: price/months selon ton business
         await SubscriptionModuleObject.service.subscribe(
           String(artistId),
           token,
-          { months: 1, price: 0 }
+          { months: 1, price: 0 },
         );
         setSubscribedArtists((prev) => [...prev, String(artistId)]);
       }
@@ -488,7 +442,7 @@ export function ArtistProfileSidebar({
       const res = await ModuleObject.service.getSubscriptionByUserAndArtist(
         userId,
         artist?.id!,
-        token
+        token,
       );
       const raw = res.data ?? [];
       setSubscription(raw);
@@ -769,7 +723,6 @@ export function ArtistProfileSidebar({
         showSubscriptionModal={showSubscriptionModal}
         selectedArtistForSubscription={selectedArtistForSubscription}
         handleConfirmSubscriptionStripe={handleConfirmSubscriptionStripe}
-        handleConfirmSubscriptionLygos={handleConfirmSubscriptionLygos}
         artistPlans={artistPlans}
         plansLoading={plansLoading}
         plansError={plansError}
