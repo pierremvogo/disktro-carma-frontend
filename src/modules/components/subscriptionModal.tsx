@@ -160,123 +160,85 @@ export function SubscriptionModal({
     selectedArtistForSubscription.artistName ||
     selectedArtistForSubscription.name;
 
+  const selectedCycle = selectedPlan
+    ? (String(
+        selectedPlan.billingCycle || selectedPlan.name,
+      ).toLowerCase() as keyof typeof PLAN_ACCESS)
+    : null;
+
+  const selectedAccess = selectedCycle ? PLAN_ACCESS[selectedCycle] : null;
+
   return (
-    <div
-      className="
-        fixed inset-0 z-[90]
-        flex items-end justify-center
-        bg-black/75 backdrop-blur-md
-        sm:items-center sm:p-6
-      "
-    >
+    <div className="fixed inset-0 z-[90] flex items-end justify-center bg-slate-950/60 backdrop-blur-sm sm:items-center sm:p-6">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="
-          flex w-full max-w-4xl flex-col
-          max-h-[92dvh]
-          overflow-hidden
-          rounded-t-3xl sm:rounded-3xl
-          border border-white/10
-          bg-[#101015]
-          shadow-2xl
-        "
+        className="flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white text-slate-900 shadow-2xl sm:rounded-3xl"
       >
         {/* Header */}
-
-        <header className="flex items-start justify-between gap-4 border-b border-white/10 p-5 sm:p-7">
-          <div>
-            <h3 id={titleId} className="text-2xl font-bold text-white">
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-5 py-5 sm:px-8 sm:py-6">
+          <div className="min-w-0">
+            <h3
+              id={titleId}
+              className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl"
+            >
               {t.title}
             </h3>
-
-            <p className="mt-2 text-sm text-white/50">
+            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
               {t.subtitle.replace("{{artistName}}", artistName)}
             </p>
           </div>
-
           <button
             type="button"
             disabled={isSubmitting}
             onClick={onClose}
             aria-label="Close"
-            className="
-              rounded-xl bg-white/5 p-2
-              text-white/60
-              transition hover:bg-white/10
-              hover:text-white
-              disabled:opacity-40
-            "
+            className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </header>
 
         {/* Scrollable content */}
-
-        <div className="overflow-y-auto overscroll-contain p-5 sm:p-7">
-          {/* Stripe payment */}
-
-          <div className="mb-6 flex items-center gap-4 rounded-2xl border border-purple-500/20 bg-purple-500/10 p-4">
-            <div className="rounded-xl bg-purple-500/15 p-3">
-              <CreditCard className="h-6 w-6 text-purple-400" />
-            </div>
-
-            <div className="flex-1">
-              <p className="font-semibold text-white">{t.payment.stripe}</p>
-
-              <p className="mt-1 text-xs text-white/50">
-                {t.payment.secure || "Secure payment via Stripe"}
-              </p>
-            </div>
-
-            <ShieldCheck className="h-6 w-6 text-emerald-400" />
-          </div>
-
-          {/* Loading */}
-
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-8 sm:py-7">
           {plansLoading && (
-            <div className="flex items-center justify-center gap-3 py-14 text-white/60">
-              <Loader2 className="h-6 w-6 animate-spin text-purple-400" />
-
+            <div
+              role="status"
+              className="flex items-center justify-center gap-3 py-14 text-sm text-slate-600"
+            >
+              <Loader2
+                className="h-5 w-5 animate-spin text-violet-600"
+                aria-hidden="true"
+              />
               {t.loading || "Loading plans..."}
             </div>
           )}
 
-          {/* Plans error */}
-
           {plansError && (
             <div
               role="alert"
-              className="mb-4 flex items-center gap-3 rounded-xl bg-red-500/10 p-4 text-sm text-red-400"
+              className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
             >
-              <AlertCircle className="h-5 w-5 shrink-0" />
+              <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
               {plansError}
             </div>
           )}
 
-          {/* No plans */}
-
           {!plansLoading && !plansError && availablePlans.length === 0 && (
-            <div className="rounded-2xl border border-white/10 py-12 text-center text-white/50">
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-12 text-center text-sm text-slate-600">
               {t.noPlans || "No subscription plans available."}
             </div>
           )}
 
-          {/* Dynamic artist plans */}
-
-          {!plansLoading && !plansError && (
+          {!plansLoading && !plansError && availablePlans.length > 0 && (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               {availablePlans.map((plan) => {
                 const isSelected = selectedPlanId === String(plan.id);
-
                 const cycle = String(
                   plan.billingCycle || plan.name,
                 ).toLowerCase() as keyof typeof PLAN_ACCESS;
-
                 const access = PLAN_ACCESS[cycle];
-
                 const Icon = access?.icon || Music2;
 
                 return (
@@ -289,85 +251,91 @@ export function SubscriptionModal({
                       setSelectedPlanId(String(plan.id));
                       setErrorMessage("");
                     }}
-                    className={`
-                      relative flex flex-col rounded-2xl
-                      border p-5 text-left transition-all
-                      disabled:cursor-not-allowed
-                      ${
-                        isSelected
-                          ? "border-purple-500 bg-purple-500/10 ring-1 ring-purple-500"
-                          : "border-white/10 bg-white/[0.03] hover:border-purple-500/40"
-                      }
-                    `}
+                    className={`group relative flex h-full min-w-0 cursor-pointer flex-col rounded-2xl border p-5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 disabled:cursor-not-allowed ${
+                      isSelected
+                        ? "border-violet-600 bg-violet-50/70 ring-1 ring-violet-600 shadow-sm"
+                        : "border-slate-200 bg-white hover:border-violet-300 hover:bg-slate-50"
+                    }`}
                   >
-                    <div className="mb-5 flex items-center justify-between">
-                      <div className="rounded-xl bg-purple-500/10 p-3">
-                        <Icon className="h-6 w-6 text-purple-400" />
-                      </div>
-
-                      <div
-                        className={`
-                          flex h-5 w-5 items-center justify-center
-                          rounded-full border
-                          ${
-                            isSelected
-                              ? "border-purple-500 bg-purple-500"
-                              : "border-white/25"
-                          }
-                        `}
+                    <span className="mb-4 flex items-center justify-between gap-3">
+                      <span
+                        className={`grid h-11 w-11 place-items-center rounded-xl ${
+                          isSelected
+                            ? "bg-violet-100 text-violet-700"
+                            : "bg-slate-100 text-slate-600"
+                        }`}
                       >
-                        {isSelected && <Check className="h-3 w-3 text-white" />}
-                      </div>
-                    </div>
-
-                    <h4 className="text-lg font-bold text-white">
-                      {plan.name}
-                    </h4>
-
-                    <div className="my-5">
-                      <span className="text-3xl font-bold text-white">
-                        {formatPrice(plan)}
+                        <Icon className="h-5 w-5" aria-hidden="true" />
                       </span>
 
+                      <span
+                        aria-hidden="true"
+                        className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border ${
+                          isSelected
+                            ? "border-violet-600 bg-violet-600 text-white"
+                            : "border-slate-300 bg-white"
+                        }`}
+                      >
+                        {isSelected && (
+                          <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                        )}
+                      </span>
+                    </span>
+
+                    <span className="break-words text-base font-semibold text-slate-900">
+                      {plan.name}
+                    </span>
+
+                    <span className="mb-4 mt-2.5 block">
+                      <span className="break-words text-3xl font-bold tracking-tight text-slate-950 tabular-nums">
+                        {formatPrice(plan)}
+                      </span>
                       {access && (
-                        <p className="mt-1 text-xs text-white/50">
+                        <span className="mt-1 block text-xs leading-relaxed text-slate-600">
                           / {access.label}
-                        </p>
+                        </span>
                       )}
-                    </div>
+                    </span>
 
                     {plan.description && (
-                      <p className="mb-4 text-sm text-white/50">
+                      <span className="mb-4 block break-words text-sm leading-relaxed text-slate-600">
                         {plan.description}
-                      </p>
+                      </span>
                     )}
 
-                    <ul className="space-y-3 border-t border-white/10 pt-5">
-                      {access?.features.map(
-                        (feature: string, index: number) => (
-                          <li
-                            key={index}
-                            className="flex items-start gap-2 text-xs leading-relaxed text-white/70"
-                          >
-                            <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-
-                            {feature}
-                          </li>
-                        ),
-                      )}
-                    </ul>
+                    {access && access.features.length > 0 && (
+                      <span className="mt-1 block w-full space-y-2.5 border-t border-slate-200 pt-4">
+                        {access.features.map(
+                          (feature: string, index: number) => (
+                            <span
+                              key={index}
+                              className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-700"
+                            >
+                              <Check
+                                className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+                                aria-hidden="true"
+                              />
+                              <span className="min-w-0 break-words">
+                                {feature}
+                              </span>
+                            </span>
+                          ),
+                        )}
+                      </span>
+                    )}
                   </button>
                 );
               })}
             </div>
           )}
+        </div>
 
-          {/* Result messages */}
-
+        {/* Fixed footer */}
+        <footer className="shrink-0 border-t border-slate-200 bg-white px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-5">
           {successMessage && (
             <div
               role="status"
-              className="mt-5 rounded-xl bg-emerald-500/10 p-4 text-sm text-emerald-400"
+              className="mb-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800"
             >
               {successMessage}
             </div>
@@ -376,76 +344,80 @@ export function SubscriptionModal({
           {errorMessage && (
             <div
               role="alert"
-              className="mt-5 rounded-xl bg-red-500/10 p-4 text-sm text-red-400"
+              className="mb-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
             >
-              {errorMessage}
-            </div>
-          )}
-        </div>
-
-        {/* Sticky footer */}
-
-        <footer className="border-t border-white/10 bg-[#101015] p-5 sm:p-7">
-          {selectedPlan && (
-            <div className="mb-5 flex items-center justify-between">
-              <span className="text-sm text-white/50">
-                {t.total || "Subscription total"}
-              </span>
-
-              <span className="text-2xl font-bold text-white">
-                {formatPrice(selectedPlan)}
-              </span>
+              <AlertCircle
+                className="mt-0.5 h-4 w-4 shrink-0"
+                aria-hidden="true"
+              />
+              <span className="min-w-0 break-words">{errorMessage}</span>
             </div>
           )}
 
-          <div className="flex flex-col gap-3 sm:flex-row">
+          {selectedPlan && !plansLoading && !plansError && (
+            <div className="mb-4 flex items-center justify-between gap-4 rounded-xl bg-slate-50 px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-slate-600">
+                  {t.total || "Subscription total"}
+                </p>
+                <p className="mt-0.5 break-words text-sm font-semibold text-slate-900">
+                  {selectedPlan.name}
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="text-xl font-bold tracking-tight text-slate-950 tabular-nums">
+                  {formatPrice(selectedPlan)}
+                </p>
+                {selectedAccess && (
+                  <p className="text-xs text-slate-600">
+                    / {selectedAccess.label}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:gap-3">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="
-                flex-1 rounded-xl border border-white/10
-                bg-white/5 px-5 py-3.5
-                font-medium text-white
-                transition hover:bg-white/10
-                disabled:opacity-40
-              "
+              className="flex-1 cursor-pointer rounded-xl border border-slate-200 bg-white px-5 py-3 font-semibold text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {text.cancel}
             </button>
-
             <button
               type="button"
               onClick={onConfirmClick}
               disabled={!canSubmit}
-              className="
-                flex flex-[2] items-center justify-center
-                gap-3 rounded-xl
-                bg-gradient-to-r from-purple-600 to-violet-600
-                px-5 py-3.5 font-semibold text-white
-                transition hover:opacity-90
-                disabled:cursor-not-allowed
-                disabled:opacity-40
-              "
+              aria-busy={isSubmitting}
+              className="flex flex-[2] cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-violet-600 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none"
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="h-5 w-5 animate-spin" />
+                  <Loader2
+                    className="h-5 w-5 animate-spin"
+                    aria-hidden="true"
+                  />
                   {t.button.redirecting}
                 </>
               ) : (
                 <>
-                  <CreditCard className="h-5 w-5" />
+                  <CreditCard className="h-5 w-5" aria-hidden="true" />
                   {t.button.continue}
                 </>
               )}
             </button>
           </div>
 
-          <div className="mt-4 flex items-center justify-center gap-2 text-xs text-white/40">
-            <ShieldCheck className="h-4 w-4" />
-
-            {t.payment.poweredBy || "Secure checkout powered by Stripe"}
+          <div className="mt-3 flex items-center justify-center gap-2 text-center text-xs text-slate-600">
+            <ShieldCheck
+              className="h-4 w-4 shrink-0 text-emerald-700"
+              aria-hidden="true"
+            />
+            {t.payment.poweredBy ||
+              t.payment.secure ||
+              "Secure checkout powered by Stripe"}
           </div>
         </footer>
       </div>
