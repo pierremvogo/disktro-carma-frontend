@@ -15,7 +15,6 @@ import { EditorPlaylistModuleObject } from "./editorPlaylist/module";
 import { SubscriptionModal } from "./subscriptionModal";
 import { PlanModuleObject } from "../plan/module";
 import { StripeModuleObject } from "./stripe/module";
-import { LygosModuleObject } from "./lygos/module";
 import {
   Search,
   Shuffle,

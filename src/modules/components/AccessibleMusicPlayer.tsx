@@ -308,8 +308,8 @@ export function AccessibleMusicPlayer({
           language === "spanish"
             ? "Progreso de reproducción"
             : language === "english"
-            ? "Playback progress"
-            : "Progrés de reproducció"
+              ? "Playback progress"
+              : "Progrés de reproducció"
         }
         aria-valuemin={0}
         aria-valuemax={100}

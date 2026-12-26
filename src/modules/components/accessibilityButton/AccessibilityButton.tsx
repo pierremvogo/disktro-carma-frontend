@@ -9,16 +9,15 @@ function StickmanIcon({ className }: { className: string }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.5"
+      strokeWidth="2.7"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
       aria-hidden="true"
+      focusable="false"
     >
-      <circle cx="12" cy="4.8" r="2.15" />
-      <path d="M12 7.2c-0.9 1.5-1 3.4-.2 5.2l.2 1.1" />
-      <path d="M11.7 9.3 8.4 11.5M12.3 9.3l3.3 2.2" />
-      <path d="M12 13.3 9.3 19.1M12 13.3l3 5.8" />
+      <circle cx="12" cy="5" r="3.1" />
+      <path d="M12 9v5.5M12 10.6l-4.5 2.6M12 10.6l4.5 2.6M12 14.5l-3.6 6.8M12 14.5l3.6 6.8" />
     </svg>
   );
 }
@@ -119,9 +118,23 @@ export function AccessibilityButton({
 }) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
-  const text = translations[language as keyof typeof translations] ?? translations.english;
+  const text =
+    translations[language as keyof typeof translations] ?? translations.english;
   const { preferences, setPreference } = useAccessibilityPreferences();
-  const { fontSize, colorBlindMode, highContrast, reduceMotion, textToSpeech, showCaptions, visualNotifications, largerTargets, keyboardNav, dyslexiaFont, focusMode, readingGuide } = preferences;
+  const {
+    fontSize,
+    colorBlindMode,
+    highContrast,
+    reduceMotion,
+    textToSpeech,
+    showCaptions,
+    visualNotifications,
+    largerTargets,
+    keyboardNav,
+    dyslexiaFont,
+    focusMode,
+    readingGuide,
+  } = preferences;
   const position = {
     bottom: "fixed bottom-4 right-4",
     left: "fixed left-2 top-[42%] sm:left-4",
@@ -135,10 +148,10 @@ export function AccessibilityButton({
         aria-label={text.accessibility}
         aria-haspopup="dialog"
         title={text.accessibility}
-        className={`${position} z-40 inline-grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-white/60 bg-[#79356f] text-white shadow-lg hover:bg-[#934486]`}
+        className={`${position} z-40 inline-grid h-12 w-12 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-[#927d90] bg-[radial-gradient(ellipse_at_32%_24%,#826d7f_0%,#745b70_50%,#614759_100%)] text-white shadow-[inset_0_0_2px_1px_rgba(255,255,255,0.08),0_4px_12px_rgba(0,0,0,0.25)] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white focus-visible:ring-2 focus-visible:ring-slate-950 motion-safe:transition-[filter] motion-safe:duration-150`}
         onClick={() => dialog.current?.showModal()}
       >
-        <StickmanIcon className="h-8 w-8" />
+        <StickmanIcon className="h-6 w-6 shrink-0" />
       </button>
       <dialog
         ref={dialog}
@@ -177,8 +190,8 @@ export function AccessibilityButton({
             {language === "english"
               ? "Tip: Tap outside to close."
               : language === "spanish"
-              ? "Consejo: toca fuera para cerrar."
-              : "Consell: toca fora per tancar."}
+                ? "Consejo: toca fuera para cerrar."
+                : "Consell: toca fora per tancar."}
           </div>
         </div>
         <div className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4">
@@ -219,7 +232,7 @@ export function AccessibilityButton({
                         >
                           {text[size === "xl" ? "extraLarge" : size]}
                         </button>
-                      )
+                      ),
                     )}
                   </div>
                 </div>
@@ -443,9 +456,7 @@ export function AccessibilityButton({
                   >
                     <div
                       className={`w-5 h-5 bg-white rounded-full transition-transform ${
-                        visualNotifications
-                          ? "translate-x-6"
-                          : "translate-x-1"
+                        visualNotifications ? "translate-x-6" : "translate-x-1"
                       }`}
                     />
                   </button>
@@ -499,7 +510,9 @@ export function AccessibilityButton({
                     role="switch"
                     aria-checked={largerTargets}
                     aria-label={text.largerTargets}
-                    onClick={() => setPreference("largerTargets", !largerTargets)}
+                    onClick={() =>
+                      setPreference("largerTargets", !largerTargets)
+                    }
                     className={`w-12 h-7 rounded-full transition-all ${
                       largerTargets ? "bg-green-500" : "bg-white/20"
                     }`}
@@ -587,8 +600,8 @@ export function AccessibilityButton({
           {language === "english"
             ? "Changes are applied instantly."
             : language === "spanish"
-            ? "Los cambios se aplican al instante."
-            : "Els canvis s'apliquen a l'instant."}
+              ? "Los cambios se aplican al instante."
+              : "Els canvis s'apliquen a l'instant."}
         </div>
       </dialog>
     </>

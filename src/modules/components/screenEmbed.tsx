@@ -31,7 +31,6 @@ export function ScreenEmbed({ initialView }: { initialView?: string }) {
   const [isArtist, setIsArtist] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-
   const mediaScrollRef = useRef<HTMLDivElement | null>(null);
   const router = useRouter();
   const menuRef = useRef<HTMLDivElement>(null);
