@@ -442,7 +442,7 @@ export function ArtistDashboard({
   // Tracks + locations
   const [tracksStats, setTracksStats] = useState<TrackStat[]>([]);
   const [streamsByLocation, setStreamsByLocation] = useState<LocationStat[]>(
-    []
+    [],
   );
 
   const [payoutLoading, setPayoutLoading] = useState(false);
@@ -467,7 +467,7 @@ export function ArtistDashboard({
   const [exclusiveContentDescription, setExclusiveContentDescription] =
     useState<string>("");
   const [exclusiveContentFile, setExclusiveContentFile] = useState<File | null>(
-    null
+    null,
   );
 
   // Ajoute ces states en haut du composant
@@ -518,7 +518,7 @@ export function ArtistDashboard({
   >([]);
   const [artwork, setArtwork] = useState<File | null>(null);
   const [uploadType, setUploadType] = useState<"single" | "ep" | "album">(
-    "single"
+    "single",
   );
 
   const [isLoading, setIsLoading] = useState(false);
@@ -637,7 +637,7 @@ export function ArtistDashboard({
       const res =
         await SubscriptionModuleObject.service.getMyRecentActiveSubscribers(
           limit,
-          token
+          token,
         );
 
       // backend: { message, data: [...] }
@@ -667,7 +667,7 @@ export function ArtistDashboard({
 
       const res =
         await SubscriptionModuleObject.service.getMyActiveSubscriptionsByLocation(
-          token
+          token,
         );
 
       // backend: { message, data: [...] }
@@ -700,7 +700,7 @@ export function ArtistDashboard({
       const res =
         await ExclusiveContentModuleObject.service.getExclusiveContentByArtist(
           artistId,
-          token
+          token,
         );
       // ✅ ton backend renvoie { message, contents: [...] }
       const items = res?.data?.contents ?? res?.contents ?? [];
@@ -771,7 +771,7 @@ export function ArtistDashboard({
   }, [activeTab]);
 
   const handleExclusiveFile = async (
-    e: React.ChangeEvent<HTMLInputElement>
+    e: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const token = localStorage.getItem(ModuleObject.localState.ACCESS_TOKEN);
     const file = e.target.files?.[0];
@@ -785,8 +785,8 @@ export function ArtistDashboard({
         language === "english"
           ? "Invalid file type for the selected content type."
           : language === "spanish"
-          ? "Tipo de archivo inválido para el tipo de contenido seleccionado."
-          : "Tipus de fitxer invàlid per al tipus de contingut seleccionat."
+            ? "Tipo de archivo inválido para el tipo de contenido seleccionado."
+            : "Tipus de fitxer invàlid per al tipus de contingut seleccionat.",
       );
       e.target.value = "";
       return;
@@ -828,8 +828,8 @@ export function ArtistDashboard({
           language === "english"
             ? "File uploaded successfully."
             : language === "spanish"
-            ? "Archivo subido con éxito."
-            : "Fitxer pujat amb èxit."
+              ? "Archivo subido con éxito."
+              : "Fitxer pujat amb èxit.",
         );
       } else {
         setExclusiveError("Upload failed.");
@@ -867,15 +867,15 @@ export function ArtistDashboard({
           description: exclusiveContentDescription?.trim() || null,
           fileUrl: exclusiveContentUrl,
         },
-        token
+        token,
       );
 
       setExclusiveSuccess(
         language === "english"
           ? "Exclusive content published."
           : language === "spanish"
-          ? "Contenido exclusivo publicado."
-          : "Contingut exclusiu publicat."
+            ? "Contenido exclusivo publicado."
+            : "Contingut exclusiu publicat.",
       );
 
       // reset form
@@ -939,9 +939,8 @@ export function ArtistDashboard({
       setStatsLoading(true);
       setStatsError(null);
 
-      const res = await SubscriptionModuleObject.service.getMySubscriptionStats(
-        token
-      );
+      const res =
+        await SubscriptionModuleObject.service.getMySubscriptionStats(token);
       // ou fetch("/subscription/artist/me/stats") selon ton infra
 
       const payload = res?.data?.data ?? res?.data ?? res;
@@ -1124,7 +1123,7 @@ export function ArtistDashboard({
       if (!token) return;
       const res = await SingleModuleObject.service.getSingleByUser(
         userId!,
-        token
+        token,
       );
       setSingles(res.singles);
       setSuccess(true);
@@ -1196,12 +1195,12 @@ export function ArtistDashboard({
       // ======= Stats globales =======
       const totalStreamsValue = allTracks.reduce(
         (sum, t) => sum + (t.totalStreams || 0),
-        0
+        0,
       );
 
       const totalListenersValue = allTracks.reduce(
         (sum, t) => sum + (t.listenersCount ?? 0),
-        0
+        0,
       );
 
       const totalTracksValue = allTracks.length;
@@ -1209,7 +1208,7 @@ export function ArtistDashboard({
       // Si ton backend fournit un champ monthlyStreams, adapte ici
       const monthlyStreamsValue = allTracks.reduce(
         (sum, t: any) => sum + (t.monthlyStreamsCount ?? 0),
-        0
+        0,
       );
 
       // ======= Agrégation par localisation =======
@@ -1224,11 +1223,11 @@ export function ArtistDashboard({
 
       const totalLocStreams = Array.from(locationMap.values()).reduce(
         (sum, v) => sum + v,
-        0
+        0,
       );
 
       const streamsByLocationArr: LocationStat[] = Array.from(
-        locationMap.entries()
+        locationMap.entries(),
       )
         .map(([location, streams]) => ({
           location,
@@ -1242,7 +1241,7 @@ export function ArtistDashboard({
 
       // Tri des tracks par totalStreams pour le top
       const sortedTracks = [...allTracks].sort(
-        (a, b) => b.totalStreams - a.totalStreams
+        (a, b) => b.totalStreams - a.totalStreams,
       );
 
       // Mise à jour du state
@@ -1304,7 +1303,7 @@ export function ArtistDashboard({
       if (user.data.profileImageUrl) {
         const imageObjectUrl = await getImageFile(
           user.data.profileImageUrl,
-          token
+          token,
         );
         setProfilePicturePreview(imageObjectUrl);
       } else {
@@ -1315,7 +1314,7 @@ export function ArtistDashboard({
       if (user.data.videoIntroUrl) {
         const videoObjectUrl = await getVideoFile(
           user.data.videoIntroUrl,
-          token
+          token,
         );
         setVideoIntroPreview(videoObjectUrl);
       } else {
@@ -1326,7 +1325,7 @@ export function ArtistDashboard({
       if (user.data.miniVideoLoopUrl) {
         const miniVideoObjectUrl = await getVideoFile(
           user.data.miniVideoLoopUrl,
-          token
+          token,
         );
         setMiniVideoPreview(miniVideoObjectUrl);
       } else {
@@ -1381,7 +1380,7 @@ export function ArtistDashboard({
       !lyrics
     ) {
       setErrorMessage(
-        "Veuillez renseigner le fichier audio, le titre, le mood, les auteurs, les producteurs, les paroliers et les paroles du morceau."
+        "Veuillez renseigner le fichier audio, le titre, le mood, les auteurs, les producteurs, les paroliers et les paroles du morceau.",
       );
       return;
     }
@@ -1420,14 +1419,14 @@ export function ArtistDashboard({
 
       const newSingle = await SingleModuleObject.service.createSingle(
         singlePayload,
-        token
+        token,
       );
 
       const singleId = (newSingle as any)?.data?.id ?? (newSingle as any)?.id;
 
       if (!singleId) {
         throw new Error(
-          "Impossible de récupérer l'identifiant du single créé."
+          "Impossible de récupérer l'identifiant du single créé.",
         );
       }
 
@@ -2598,7 +2597,6 @@ export function ArtistDashboard({
               </button>
             )}
 
-            
             <button
               style={{
                 outline: "3px solid #ffffff",
@@ -3324,8 +3322,8 @@ export function ArtistDashboard({
                                 {track.type === "single"
                                   ? text.single
                                   : track.type === "ep"
-                                  ? text.ep
-                                  : text.album}
+                                    ? text.ep
+                                    : text.album}
                               </span>
                             </div>
 
@@ -3370,7 +3368,7 @@ export function ArtistDashboard({
                                 {location.percentage ?? "0%"}
                               </span>
                             </div>
-                          )
+                          ),
                         )}
 
                         {(track.topLocations ?? []).length === 0 && (
@@ -3422,8 +3420,8 @@ export function ArtistDashboard({
                           {language === "spanish"
                             ? "Precios guardados"
                             : language === "english"
-                            ? "Prices saved"
-                            : "Preus guardats"}
+                              ? "Prices saved"
+                              : "Preus guardats"}
                         </p>
                       </div>
                     )}
@@ -3539,8 +3537,8 @@ export function ArtistDashboard({
                           ? language === "english"
                             ? "Saving..."
                             : language === "spanish"
-                            ? "Guardando..."
-                            : "Desant..."
+                              ? "Guardando..."
+                              : "Desant..."
                           : text.savePrice}
                       </button>
                     </div>
@@ -3681,10 +3679,10 @@ export function ArtistDashboard({
                     {isExclusiveLoading
                       ? "loading…"
                       : language === "english"
-                      ? "Refresh"
-                      : language === "spanish"
-                      ? "Actualizar"
-                      : "Actualitzar"}
+                        ? "Refresh"
+                        : language === "spanish"
+                          ? "Actualizar"
+                          : "Actualitzar"}
                   </button>
                 </div>
 
@@ -3704,10 +3702,10 @@ export function ArtistDashboard({
                       {isExclusiveLoading
                         ? "loading…"
                         : language === "english"
-                        ? "Refresh"
-                        : language === "spanish"
-                        ? "Actualizar"
-                        : "Actualitzar"}
+                          ? "Refresh"
+                          : language === "spanish"
+                            ? "Actualizar"
+                            : "Actualitzar"}
                     </button>
                   </div>
 
@@ -3842,8 +3840,8 @@ export function ArtistDashboard({
                                 {language === "english"
                                   ? "Remove"
                                   : language === "spanish"
-                                  ? "Eliminar"
-                                  : "Eliminar"}
+                                    ? "Eliminar"
+                                    : "Eliminar"}
                               </button>
 
                               <button
@@ -3858,8 +3856,8 @@ export function ArtistDashboard({
                                 {language === "english"
                                   ? "Change"
                                   : language === "spanish"
-                                  ? "Cambiar"
-                                  : "Canviar"}
+                                    ? "Cambiar"
+                                    : "Canviar"}
                               </button>
                             </div>
                           </div>
@@ -3886,8 +3884,8 @@ export function ArtistDashboard({
                                 {language === "english"
                                   ? "Click to upload"
                                   : language === "spanish"
-                                  ? "Haz clic para subir"
-                                  : "Fes clic per pujar"}
+                                    ? "Haz clic para subir"
+                                    : "Fes clic per pujar"}
                               </p>
                             </label>
                           </>
@@ -3910,8 +3908,8 @@ export function ArtistDashboard({
                           ? language === "english"
                             ? "Publishing…"
                             : language === "spanish"
-                            ? "Publicando…"
-                            : "Publicant…"
+                              ? "Publicando…"
+                              : "Publicant…"
                           : text.uploadExclusiveContent}
                       </button>
 
@@ -3920,13 +3918,13 @@ export function ArtistDashboard({
                           ? language === "english"
                             ? "File uploaded. Ready to publish."
                             : language === "spanish"
-                            ? "Archivo subido. Listo para publicar."
-                            : "Fitxer pujat. Llest per publicar."
+                              ? "Archivo subido. Listo para publicar."
+                              : "Fitxer pujat. Llest per publicar."
                           : language === "english"
-                          ? "Upload a file before publishing."
-                          : language === "spanish"
-                          ? "Sube un archivo antes de publicar."
-                          : "Puja un fitxer abans de publicar."}
+                            ? "Upload a file before publishing."
+                            : language === "spanish"
+                              ? "Sube un archivo antes de publicar."
+                              : "Puja un fitxer abans de publicar."}
                       </p>
                     </div>
 
@@ -3962,10 +3960,10 @@ export function ArtistDashboard({
                               content.type === "music"
                                 ? Music
                                 : content.type === "video"
-                                ? Video
-                                : content.type === "photo"
-                                ? Image
-                                : FileText;
+                                  ? Video
+                                  : content.type === "photo"
+                                    ? Image
+                                    : FileText;
 
                             return (
                               <div
@@ -4026,8 +4024,8 @@ export function ArtistDashboard({
                                               {language === "english"
                                                 ? `Uploaded: ${created}`
                                                 : language === "spanish"
-                                                ? `Subido: ${created}`
-                                                : `Pujat: ${created}`}
+                                                  ? `Subido: ${created}`
+                                                  : `Pujat: ${created}`}
                                             </span>
                                           )}
                                         </div>
@@ -4045,8 +4043,8 @@ export function ArtistDashboard({
                                             {language === "english"
                                               ? "Open"
                                               : language === "spanish"
-                                              ? "Abrir"
-                                              : "Obrir"}
+                                                ? "Abrir"
+                                                : "Obrir"}
                                           </a>
                                         )}
 
@@ -4054,7 +4052,7 @@ export function ArtistDashboard({
                                           type="button"
                                           onClick={() =>
                                             handleDeleteExclusiveContent(
-                                              content.id
+                                              content.id,
                                             )
                                           }
                                           className="cursor-pointer p-2 rounded-lg bg-red-500/20 border border-red-400/30 text-white/80 hover:bg-red-500/30 hover:text-white transition-all"
@@ -4062,8 +4060,8 @@ export function ArtistDashboard({
                                             language === "english"
                                               ? "Delete"
                                               : language === "spanish"
-                                              ? "Eliminar"
-                                              : "Eliminar"
+                                                ? "Eliminar"
+                                                : "Eliminar"
                                           }
                                         >
                                           <X size={18} />
@@ -4086,7 +4084,7 @@ export function ArtistDashboard({
                                     {content.fileUrl
                                       ? content.fileUrl.replace(
                                           /^https?:\/\//,
-                                          ""
+                                          "",
                                         )
                                       : ""}
                                   </span>
@@ -4095,10 +4093,10 @@ export function ArtistDashboard({
                                     {content.type === "music"
                                       ? "Audio"
                                       : content.type === "video"
-                                      ? "Video"
-                                      : content.type === "photo"
-                                      ? "Image"
-                                      : "Document"}
+                                        ? "Video"
+                                        : content.type === "photo"
+                                          ? "Image"
+                                          : "Document"}
                                   </span>
                                 </div>
                               </div>
@@ -4128,10 +4126,10 @@ export function ArtistDashboard({
                         {recentLoading
                           ? "loading…"
                           : language === "english"
-                          ? "Refresh"
-                          : language === "spanish"
-                          ? "Actualizar"
-                          : "Actualitzar"}
+                            ? "Refresh"
+                            : language === "spanish"
+                              ? "Actualizar"
+                              : "Actualitzar"}
                       </button>
                     </div>
 
@@ -4215,10 +4213,10 @@ export function ArtistDashboard({
                         {subsLocLoading
                           ? "loading…"
                           : language === "english"
-                          ? "Refresh"
-                          : language === "spanish"
-                          ? "Actualizar"
-                          : "Actualitzar"}
+                            ? "Refresh"
+                            : language === "spanish"
+                              ? "Actualizar"
+                              : "Actualitzar"}
                       </button>
                     </div>
 
@@ -4238,8 +4236,8 @@ export function ArtistDashboard({
                           {language === "english"
                             ? "No subscriptions by location yet"
                             : language === "spanish"
-                            ? "Aún no hay suscripciones por ubicación"
-                            : "Encara no hi ha subscripcions per ubicació"}
+                              ? "Aún no hay suscripciones por ubicación"
+                              : "Encara no hi ha subscripcions per ubicació"}
                         </p>
                       </div>
                     ) : (
@@ -4271,8 +4269,8 @@ export function ArtistDashboard({
                                 {language === "english"
                                   ? "Active subscribers"
                                   : language === "spanish"
-                                  ? "Suscriptores activos"
-                                  : "Subscriptors actius"}
+                                    ? "Suscriptores activos"
+                                    : "Subscriptors actius"}
                               </span>
                             </div>
                           </div>
@@ -4352,10 +4350,10 @@ export function ArtistDashboard({
                     {royaltiesLoading
                       ? "loading…"
                       : language === "english"
-                      ? "Refresh"
-                      : language === "spanish"
-                      ? "Actualizar"
-                      : "Actualitzar"}
+                        ? "Refresh"
+                        : language === "spanish"
+                          ? "Actualizar"
+                          : "Actualitzar"}
                   </button>
                 </div>
 
@@ -4369,8 +4367,8 @@ export function ArtistDashboard({
                       {language === "english"
                         ? "No revenue data yet"
                         : language === "spanish"
-                        ? "Aún no hay datos de ingresos"
-                        : "Encara no hi ha dades d'ingressos"}
+                          ? "Aún no hay datos de ingresos"
+                          : "Encara no hi ha dades d'ingressos"}
                     </p>
                   </div>
                 ) : (
@@ -4440,10 +4438,10 @@ export function ArtistDashboard({
                     {payoutLoading
                       ? "loading…"
                       : language === "english"
-                      ? "Refresh"
-                      : language === "spanish"
-                      ? "Actualizar"
-                      : "Actualitzar"}
+                        ? "Refresh"
+                        : language === "spanish"
+                          ? "Actualizar"
+                          : "Actualitzar"}
                   </button>
                 </div>
 
@@ -4453,8 +4451,8 @@ export function ArtistDashboard({
                       {language === "english"
                         ? "Loading payout settings…"
                         : language === "spanish"
-                        ? "Cargando configuración de pagos…"
-                        : "Carregant configuració de pagaments…"}
+                          ? "Cargando configuración de pagos…"
+                          : "Carregant configuració de pagaments…"}
                     </p>
                   </div>
                 )}
@@ -4562,8 +4560,8 @@ export function ArtistDashboard({
                       {language === "spanish"
                         ? "Métodos de Pago Digital"
                         : language === "english"
-                        ? "Digital Payment Methods"
-                        : "Mètodes de Pagament Digital"}
+                          ? "Digital Payment Methods"
+                          : "Mètodes de Pagament Digital"}
                     </h3>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -4686,8 +4684,8 @@ export function ArtistDashboard({
                       ? language === "english"
                         ? "Saving…"
                         : language === "spanish"
-                        ? "Guardando…"
-                        : "Desant…"
+                          ? "Guardando…"
+                          : "Desant…"
                       : text.savePaymentDetails}
                   </button>
                 </form>
